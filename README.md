@@ -8,9 +8,9 @@ Programme qui reçoit une chaîne de caractères en argument et l'affiche en rep
  _    _          _   _          
 | |  | |        | | | |         
 | |__| |   ___  | | | |   ___   
-|  __  |  / _ \ | | | |  / _ \ 
+|  __  |  / _ \ | | | |  / _ \  
 | |  | | |  __/ | | | | | (_) | 
-|_|  |_|  \___| |_| |_|  \___/ 
+|_|  |_|  \___| |_| |_|  \___/  
 ```
 
 ---
@@ -98,7 +98,7 @@ On parcourt chaque caractère de l'entrée. Les seuls caractères acceptés sont
 - Les caractères ASCII imprimables : valeur 32 (espace `' '`) à 126 (`'~'`)
 - Le vrai saut de ligne `'\n'` (qu'on vient de créer avec le ReplaceAll)
 
-Tout autre caractère (accents, emojis, caractères de contrôle...) déclenche une erreur. Le `&&` est important : la condition `char != '\n'` permet de ne pas rejeter les vrais sauts de ligne qu'on vient d'insérer.
+Tout autre caractère (accents, emojis, caractères de contrôle...) déclenche une erreur. Le `&& char != '\n'` est important : il permet de ne pas rejeter les vrais sauts de ligne qu'on vient d'insérer.
 
 ---
 
@@ -124,27 +124,15 @@ La fonction retourne deux valeurs : la slice et une erreur éventuelle. C'est le
 
 Chaque fichier bannière contient la représentation graphique de tous les caractères ASCII imprimables, dans l'ordre, à partir de l'espace (ASCII 32) jusqu'à `~` (ASCII 126).
 
-Chaque caractère est représenté sur **8 lignes de hauteur**, suivies d'**une ligne vide** de séparation. Chaque bloc occupe donc **9 lignes** dans le fichier.
-
-Exemple pour `' '`, `'!'` et `'"'` (les trois premiers caractères du fichier) :
+Chaque caractère est représenté sur **8 lignes de hauteur**, précédées d'**une ligne vide** de séparation. Chaque bloc occupe donc **9 lignes** dans le fichier.
 
 ```
-(ligne vide)     ← séparateur avant l'espace
+(ligne vide)     ← séparateur
 (8 lignes vides) ← représentation de l'espace ' '
 (ligne vide)     ← séparateur
 ._..
 |.|.
 |.|.             ← représentation de '!'
-|.|.
-|_|.
-(_).
-....
-....
-(ligne vide)     ← séparateur
-._._..
-(.|.).
-.V.V..           ← représentation de '"'
-......
 ...
 ```
 
@@ -158,9 +146,9 @@ Pour retrouver où commence un caractère dans la slice :
 index = (valeur ASCII du caractère - 32) * 9 + 1
 ```
 
-- On soustrait 32 parce que le premier caractère du fichier est l'espace (ASCII 32), pas le caractère nul (ASCII 0).
+- On soustrait 32 parce que le premier caractère du fichier est l'espace (ASCII 32).
 - On multiplie par 9 parce que chaque caractère occupe 9 lignes (8 utiles + 1 vide de séparation).
-- On ajoute 1 pour sauter la ligne vide de séparation et pointer directement sur la première ligne utile du caractère.
+- On ajoute 1 pour sauter la ligne vide qui précède chaque bloc et pointer directement sur la première ligne utile.
 
 Exemple pour `A` (ASCII 65) :
 
@@ -204,11 +192,14 @@ La logique est donc inversée :
 ```go
 segments := strings.Split(input, "\n")
 
-for i, segment := range segments {
+if len(segments) > 0 && segments[len(segments)-1] == "" {
+    segments = segments[:len(segments)-1]
+}
+
+for _, segment := range segments {
     if segment != "" {
         printASCII(segment, banner)
-    }
-    if i < len(segments)-1 {
+    } else {
         fmt.Println()
     }
 }
@@ -216,10 +207,15 @@ for i, segment := range segments {
 
 `strings.Split` découpe l'entrée sur les vrais sauts de ligne. Chaque élément de la slice `segments` est une ligne à afficher indépendamment.
 
-- Si le segment n'est pas vide, on l'affiche en ASCII art.
-- Après chaque segment (sauf le dernier), on ajoute une ligne vide avec `fmt.Println()`. Cela reproduit le comportement attendu pour `"Hello\n\nThere"` : une ligne vide entre les deux blocs ASCII.
+Un détail important : `strings.Split("Hello\n", "\n")` produit `["Hello", ""]` — un segment vide en fin de slice qui est un artefact du Split, pas un `\n` voulu par l'utilisateur. On le retire avant de boucler pour éviter d'afficher une ligne vide superflue à la fin.
 
-La condition `i < len(segments)-1` évite d'ajouter une ligne vide superflue après le dernier segment.
+Ensuite :
+- Un segment non vide → on l'affiche en ASCII art.
+- Un segment vide → c'est un `\n` intentionnel dans l'entrée, on affiche une ligne vide avec `fmt.Println()`.
+
+Cela reproduit exactement le comportement attendu :
+- `"Hello\nThere"` → deux blocs collés, sans ligne vide entre eux.
+- `"Hello\n\nThere"` → deux blocs séparés par une ligne vide.
 
 ---
 

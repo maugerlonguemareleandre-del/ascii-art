@@ -42,13 +42,20 @@ func main() {
 	// Chaque élément de la slice est une ligne à afficher.
 	segments := strings.Split(input, "\n")
  
-	for i, segment := range segments {
+	// strings.Split sur "Hello\n" produit ["Hello", ""].
+	// Ce dernier segment vide est un artefact du Split, pas un \n voulu.
+	// On le retire pour ne pas afficher une ligne vide superflue à la fin.
+	if len(segments) > 0 && segments[len(segments)-1] == "" {
+		segments = segments[:len(segments)-1]
+	}
+ 
+	for _, segment := range segments {
 		if segment != "" {
+			// Segment non vide : on affiche son rendu ASCII art.
 			printASCII(segment, banner)
-		}
-		// On ajoute une ligne vide entre les segments,
-		// sauf après le dernier.
-		if i < len(segments)-1 {
+		} else {
+			// Segment vide : c'est un \n voulu dans l'entrée,
+			// on affiche juste une ligne vide.
 			fmt.Println()
 		}
 	}
@@ -70,10 +77,10 @@ func loadBanner(path string) ([]string, error) {
 func printASCII(text string, banner []string) {
 	for row := 0; row < 8; row++ {
 		for _, ch := range text {
-			// index de début du caractère dans la bannière :
+			// Index de début du caractère dans la bannière :
 			// le premier caractère est l'espace (ASCII 32), donc on soustrait 32.
-			// Chaque caractère occupe 9 lignes, et la première est une ligne vide,
-			// donc on ajoute 1 pour pointer directement sur la première ligne utile.
+			// Chaque caractère occupe 9 lignes (8 utiles + 1 vide de séparation).
+			// On ajoute 1 pour sauter la ligne vide initiale du fichier.
 			index := (int(ch)-32)*9 + 1
 			if index+row < len(banner) {
 				fmt.Print(banner[index+row])
