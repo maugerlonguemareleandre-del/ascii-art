@@ -47,6 +47,14 @@ func TestGetColorWhite(t *testing.T) {
 	}
 }
 
+func TestGetColorOrange(t *testing.T) {
+	result := color.GetColor("orange")
+	expected := "\033[93m"
+	if result != expected {
+		t.Errorf("GetColor(\"orange\") = %q, attendu %q", result, expected)
+	}
+}
+
 // -- Format RGB --
 
 func TestGetColorRGB(t *testing.T) {

@@ -33,6 +33,8 @@ func GetColor(color string) string {
 		return "\033[35m"
 	case "cyan":
 		return "\033[36m"
+	case "orange":
+		return "\033[93m"
 	case "white":
 		return "\033[37m"
 	}
