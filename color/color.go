@@ -13,6 +13,7 @@ import (
 //   - Hex       : "#ff0000" ou "#f00"
 //   - ANSI 256  : "ansi(196)"
 //   - HSL       : "hsl(0,100%,50%)" → converti en RGB puis en ANSI
+//
 // Si le format n'est pas reconnu, on retourne une chaîne vide.
 func GetColor(color string) string {
 	color = strings.ToLower(strings.TrimSpace(color))

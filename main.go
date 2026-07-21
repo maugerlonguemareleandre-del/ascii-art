@@ -1,10 +1,10 @@
 package main
 
 import (
+	"color/color"
 	"fmt"
 	"os"
 	"strings"
-	"color/color"
 )
 
 // loadBanner lit le fichier bannière et retourne ses lignes sous forme de slice.
